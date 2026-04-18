@@ -1,0 +1,77 @@
+# Итоговый отчёт по модели «Обедающие философы»
+
+**Цель:** загрузить результаты симуляций классической сети и сети с арбитром,
+построить сравнительные графики числа философов, находящихся в состоянии «Ест»,
+и наглядно продемонстрировать наличие deadlock в классической модели и его
+отсутствие в модели с арбитром.
+
+## Инициализация проекта и загрузка пакетов
+
+```{julia}
+using DrWatson
+@quickactivate "project"
+
+using DataFrames, CSV, Plots
+```
+
+## Загрузка результатов симуляций
+Загрузка файлов `dining_classic.csv` и `dining_arbiter.csv`.
+
+```{julia}
+df_classic = CSV.read(datadir("dining_classic.csv"), DataFrame)
+df_arbiter = CSV.read(datadir("dining_arbiter.csv"), DataFrame)
+```
+
+Количество философов.
+
+```{julia}
+N = 5
+```
+
+## Подготовка данных для графиков
+Столбцы, соответствующие состоянию «Ест» для каждого философа.
+
+```{julia}
+eat_cols = [Symbol("Eat_$i") for i = 1:N]
+```
+
+## График 1: Классическая сеть
+
+```{julia}
+p1 = plot(
+    df_classic.time,
+    Matrix(df_classic[:, eat_cols]),
+    label = ["Ф $i" for i = 1:N],
+    xlabel = "Время",
+    ylabel = "Ест (1/0)",
+    title = "Классическая сеть",
+)
+```
+
+## График 2: Сеть с арбитром
+
+```{julia}
+p2 = plot(
+    df_arbiter.time,
+    Matrix(df_arbiter[:, eat_cols]),
+    label = ["Ф $i" for i = 1:N],
+    xlabel = "Время",
+    ylabel = "Ест (1/0)",
+    title = "Сеть с арбитром",
+)
+```
+
+## Объединение графиков
+Две панели, расположенные вертикально
+
+```{julia}
+p_final = plot(p1, p2, layout = (2, 1), size = (800, 600))
+```
+
+## Сохранение результата
+
+```{julia}
+savefig(plotsdir("final_report.png"))
+println("Отчёт сохранён в plots/final_report.png")
+```
+
