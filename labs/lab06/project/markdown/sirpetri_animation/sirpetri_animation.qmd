@@ -1,0 +1,46 @@
+```{julia}
+using DrWatson
+@quickactivate "project"
+
+include(srcdir("SIRPetri.jl"))
+using .SIRPetri
+using Plots
+```
+
+Параметры модели
+
+```{julia}
+β = 0.3
+γ = 0.1
+tmax = 100.0
+saveat = 0.2   # шаг для плавности анимации
+```
+
+Создаём сеть и получаем данные
+
+```{julia}
+net, u0, _ = build_sir_network(β, γ)
+df = simulate_deterministic(net, u0, (0.0, tmax), saveat = saveat, rates = [β, γ])
+```
+
+Анимация
+
+```{julia}
+anim = @animate for i in 1:length(df.time)
+    bar([df.S[i], df.I[i], df.R[i]],
+        labels = ["S", "I", "R"],
+        title = "Time = $(round(df.time[i], digits=1))",
+        ylims = (0, 1050),
+        ylabel = "Population",
+        legend = :topright)
+end
+```
+
+Сохраняем GIF
+
+```{julia}
+gif(anim, plotsdir("sir_animation.gif"), fps = 20)
+
+println("Анимация сохранена: $(plotsdir("sir_animation.gif"))")
+```
+
